@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ublix | UX, Organização & Sustentação Técnica</title>
+  <meta name="description" content="Evolução digital contínua sem redesign completo e sem burocracia de agência. Manutenção técnica, organização & usabilidade, UX pontual, SEO estrutural e operação de e-commerce." />
+  <!-- Favicon atualizado baseado em favicon-ublix-branco.png -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bgGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237209FF'/%3E%3Cstop offset='55%25' stop-color='%234B00C8'/%3E%3Cstop offset='100%25' stop-color='%23230066'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='url(%23bgGrad)'/%3E%3Cpath d='M16 21C16 18.8 17.8 17 20 17C22.2 17 24 18.8 24 21V36.5C24 41.2 27.6 44.5 32 44.5C36.4 44.5 40 41.2 40 36.5V23.5C40 21.3 41.8 19.5 44 19.5C46.2 19.5 48 21.3 48 23.5V36.5C48 45.8 41.2 52.5 32 52.5C22.8 52.5 16 45.8 16 36.5V21Z' fill='%23FFFFFF'/%3E%3Crect x='47' y='11' width='6.5' height='6.5' rx='1.5' fill='%23FFFFFF'/%3E%3Crect x='41' y='15.5' width='5' height='5' rx='1.2' fill='%23FFFFFF'/%3E%3Crect x='47' y='19.5' width='6' height='6' rx='1.4' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <!-- Google Fonts: Plus Jakarta Sans, Cormorant Garamond, Syne & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+            display: ['Syne', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            atelier: {
+              bg: '#FCF9F7',
+              surface: '#FFFFFF',
+              soft: '#F5EFEA',
+              border: '#EAE2DC',
+              ink: '#241F23',
+              muted: '#6A6167',
+              orchid: '#D946EF',
+              coral: '#FF4D79',
+            }
+          },
+          boxShadow: {
+            'soft': '0 12px 36px -12px rgba(36, 31, 35, 0.08)',
+            'card': '0 6px 22px -6px rgba(36, 31, 35, 0.05)',
+            'float': '0 24px 50px -14px rgba(36, 31, 35, 0.16)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --ambient-a: #D946EF;
+      --ambient-b: #00B8D9;
+      --ambient-c: #FF4D79;
+      --parallax-x: 0px;
+      --parallax-y: 0px;
+    }
+
+    body {
+      background-color: #FCF9F7;
+      color: #241F23;
+      overflow-x: hidden;
+    }
+
+    .glass-nav {
+      background: rgba(252, 249, 247, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Preloader de movimento inicial */
+    #ublix-preloader {
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #ublix-preloader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes preloaderWord {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) skewY(2deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) skewY(0deg);
+      }
+    }
+    @keyframes orbitPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.12) rotate(180deg); }
+    }
+    .preloader-word {
+      animation: preloaderWord 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .preloader-ring {
+      animation: orbitPulse 3.6s linear infinite;
+    }
+
+    /* Fundo animado com orbes luminosos e parallax */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      pointer-events: none;
+      filter: blur(110px);
+      opacity: 0.14;
+      z-index: 0;
+      will-change: transform, background-color;
+      transition: background-color 0.8s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .ambient-orb-1 {
+      width: 440px;
+      height: 440px;
+      top: -120px;
+      right: -80px;
+      background-color: var(--ambient-a);
+      transform: translate3d(calc(var(--parallax-x) * -0.8), calc(var(--parallax-y) * -0.8), 0);
+      animation: orbFloatA 16s ease-in-out infinite;
+    }
+    .ambient-orb-2 {
+      width: 390px;
+      height: 390px;
+      bottom: 8%;
+      left: -110px;
+      background-color: var(--ambient-b);
+      transform: translate3d(calc(var(--parallax-x) * 0.9), calc(var(--parallax-y) * 0.9), 0);
+      animation: orbFloatB 19s ease-in-out infinite;
+    }
+    .ambient-orb-3 {
+      width: 320px;
+      height: 320px;
+      top: 45%;
+      right: 12%;
+      background-color: var(--ambient-c);
+      opacity: 0.09;
+      transform: translate3d(calc(var(--parallax-x) * -0.5), calc(var(--parallax-y) * 0.6), 0);
+      animation: orbFloatC 22s ease-in-out infinite;
+    }
+    @keyframes orbFloatA {
+      0%, 100% { border-radius: 42% 58% 65% 35% / 40% 45% 55% 60%; }
+      50% { border-radius: 62% 38% 36% 64% / 58% 34% 66% 42%; }
+    }
+    @keyframes orbFloatB {
+      0%, 100% { border-radius: 56% 44% 38% 62% / 48% 60% 40% 52%; }
+      50% { border-radius: 37% 63% 59% 41% / 42% 38% 62% 58%; }
+    }
+    @keyframes orbFloatC {
+      0%, 100% { transform: translate3d(calc(var(--parallax-x) * -0.5), calc(var(--parallax-y) * 0.6), 0) scale(1); }
+      50% { transform: translate3d(calc(var(--parallax-x) * -0.5), calc(var(--parallax-y) * 0.6), 0) scale(1.14); }
+    }
+
+    /* Camada de Figuras Geométricas 2D Vazadas (Gravidade + Fade In/Out) */
+    #ambient-geometry-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .geo-shape {
+      position: absolute;
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: geoGravityFloat var(--geo-duration, 16s) ease-in-out var(--geo-delay, 0s) infinite;
+    }
+    @keyframes geoGravityFloat {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -28px, 0) rotate(var(--geo-rot-start, 0deg)) scale(0.92);
+      }
+      18% {
+        opacity: var(--geo-opacity, 0.36);
+      }
+      50% {
+        opacity: var(--geo-opacity, 0.36);
+        transform: translate3d(var(--geo-drift-x, 14px), 16px, 0) rotate(var(--geo-rot-mid, 14deg)) scale(1);
+      }
+      82% {
+        opacity: var(--geo-opacity, 0.36);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(calc(var(--geo-drift-x, 14px) * -0.5), 54px, 0) rotate(var(--geo-rot-end, 28deg)) scale(0.94);
+      }
+    }
+
+    /* Efeitos em texto: shimmer cinético e revelação */
+    .kinetic-text-gradient {
+      background: linear-gradient(110deg, #D946EF 0%, #FF4D79 35%, #FF7A00 68%, #00B8D9 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: kineticShimmer 6s ease-in-out infinite;
+    }
+    @keyframes kineticShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .text-reveal-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+    .text-reveal-inner {
+      display: inline-block;
+      animation: textRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes textRise {
+      from {
+        opacity: 0;
+        transform: translateY(105%);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Efeito de brilho deslizante (sweep/shine) em botões */
+    .btn-shine {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+    .btn-shine::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      transform: skewX(-24deg);
+      transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    .btn-shine:hover::after {
+      left: 160%;
+    }
+    .btn-shine:active {
+      transform: scale(0.97);
+    }
+
+    /* Indicador deslizante no menu desktop */
+    .nav-indicator {
+      position: absolute;
+      bottom: -6px;
+      height: 2.5px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #D946EF, #FF4D79);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    /* Revelação escalonada (staggered entrance) & scroll reveal */
+    @keyframes staggerIn {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .stagger-card {
+      opacity: 0;
+      animation: staggerIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: var(--stagger-delay, 0ms);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+    }
+    .stagger-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Menu mobile animado */
+    #mobile-nav-drawer {
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #mobile-nav-drawer.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+    #mobile-nav-panel {
+      transform: translateX(100%);
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #mobile-nav-drawer.is-open #mobile-nav-panel {
+      transform: translateX(0);
+    }
+
+    /* Acessibilidade: prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-on-scroll, .stagger-card {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      #ambient-geometry-layer {
+        display: none !important;
+      }
+    }
+
+    /* Scrollbar minimalista */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FCF9F7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #DFD5CE;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C7B8AE;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#D946EF]/15 selection:text-[#241F23]">
+
+  <!-- Preloader / Loading de Movimento Inicial -->
+  <div id="ublix-preloader" class="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#FCF9F7] px-6" aria-hidden="true">
+    <div class="relative flex flex-col items-center text-center">
+      <div class="relative mb-5 flex h-20 w-20 items-center justify-center">
+        <span class="preloader-ring absolute inset-0 rounded-full border-2 border-dashed border-[#D946EF]/45"></span>
+       <span class="flex h-16 w-16 items-center justify-center ">
+          <img src="assets/logomarca.png" alt="Ublix" class="h-full w-full object-contain" />
+        </span>
+      </div>
+
+      <!--<div class="preloader-word flex items-center">
+        <img src="assets/logomarca.png" alt="Ublix" class="h-30 w-30 object-contain" />
+        <span class="font-display text-2xl font-bold tracking-tight text-atelier-ink">ublix</span>
+      </div>-->
+
+      <div class="mt-5 h-1.5 w-48 overflow-hidden rounded-full bg-atelier-soft">
+        <div
+          id="preloader-bar"
+          class="h-full w-0 rounded-full transition-all duration-150"
+          style="background: linear-gradient(90deg, #00B8D9, #D946EF, #FF4D79, #00C48C, #FF7A00, #4F46E5);"
+        ></div>
+      </div>
+      <span id="preloader-percent" class="mt-2 font-mono text-[11px] font-semibold text-atelier-muted">0%</span>
+    </div>
+  </div>
+
+  <!-- Barra de Progresso de Leitura / Scroll no Topo -->
+  <div class="fixed inset-x-0 top-0 z-50 h-1 bg-transparent pointer-events-none">
+    <div
+      id="scroll-progress-bar"
+      class="h-full w-0 transition-[width] duration-75"
+      style="background: linear-gradient(90deg, #00B8D9, #D946EF, #FF4D79, #00C48C, #FF7A00, #4F46E5);"
+    ></div>
+  </div>
+
+  <!-- Fundo Animado com Orbes Luminosos e Parallax -->
+  <div class="ambient-orb ambient-orb-1" aria-hidden="true"></div>
+  <div class="ambient-orb ambient-orb-2" aria-hidden="true"></div>
+  <div class="ambient-orb ambient-orb-3" aria-hidden="true"></div>
+
+  <!-- Camada de Cubos e Círculos 2D Vazados Animados -->
+  <div id="ambient-geometry-layer" aria-hidden="true"></div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed bottom-24 right-5 z-50 hidden max-w-sm rounded-2xl border border-atelier-border bg-white/95 px-4 py-3.5 text-sm text-atelier-ink shadow-float backdrop-blur sm:bottom-6">
+    <div class="flex items-center gap-3">
+      <span id="toast-dot" class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: #D946EF;"></span>
+      <p id="toast-message" class="font-medium leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Minimalista & Fixo com Indicador Deslizante -->
+  <header class="glass-nav sticky top-0 z-40 border-b border-atelier-border">
+    <div class="relative mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <!-- Marca Ublix (Apenas Imagem .png livre, sem círculo, sem fundo e com animação hover) -->
+      <a href="#" class="group inline-flex items-center focus:outline-none" aria-label="Página inicial Ublix">
+        <img
+          src="assets/logotipo-ublix-pq.png"
+          alt="Ublix"
+          class="h-10 w-auto object-contain transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-rotate-2 sm:h-11"
+        />
+      </a>
+
+      <!-- Navegação Desktop com Indicador Deslizante -->
+      <nav id="desktop-nav" class="relative hidden items-center gap-8 md:flex" aria-label="Navegação principal">
+        <a href="#metodologia" data-nav-link class="nav-item py-1 text-sm font-medium text-atelier-muted transition hover:text-atelier-ink">Metodologia</a>
+        <a href="#catalogo" data-nav-link class="nav-item py-1 text-sm font-medium text-atelier-muted transition hover:text-atelier-ink">Serviços & Simulador</a>
+        <a href="#portfolio" data-nav-link class="nav-item py-1 text-sm font-medium text-atelier-muted transition hover:text-atelier-ink">Portfólio</a>
+        <a href="#contato" data-nav-link class="nav-item py-1 text-sm font-medium text-atelier-muted transition hover:text-atelier-ink">Contato</a>
+        <span id="nav-sliding-indicator" class="nav-indicator opacity-0"></span>
+      </nav>
+
+      <!-- Ações do Header + Botão Menu Mobile -->
+      <div class="flex items-center gap-2.5">
+        <button
+          onclick="openOrScrollSimulator()"
+          class="btn-shine inline-flex items-center gap-2 rounded-full border border-atelier-border bg-white px-4 py-2 text-xs font-semibold text-atelier-ink shadow-card transition hover:border-[#D946EF]/50 sm:text-sm"
+        >
+          <i data-lucide="sparkles" class="h-3.5 w-3.5 text-[#D946EF]"></i>
+          <span>Meu Escopo</span>
+          <span id="header-badge" class="rounded-full bg-[#D946EF] px-2 py-0.5 font-mono text-[11px] font-semibold text-white">0</span>
+        </button>
+
+        <a
+          href="#catalogo"
+          class="btn-shine hidden rounded-full bg-atelier-ink px-5 py-2.5 text-xs font-semibold text-white shadow-card hover:bg-[#383036] sm:inline-flex sm:text-sm"
+        >
+          Montar Escopo
+        </a>
+
+        <button
+          onclick="toggleMobileNav(true)"
+          aria-label="Abrir menu"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-atelier-border bg-white text-atelier-ink shadow-card transition hover:border-[#FF4D79] md:hidden"
+        >
+          <i data-lucide="menu" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Drawer Animado de Navegação Mobile -->
+  <div id="mobile-nav-drawer" class="fixed inset-0 z-50 invisible opacity-0 md:hidden" role="dialog" aria-modal="true" aria-label="Menu mobile">
+    <div onclick="toggleMobileNav(false)" class="fixed inset-0 bg-[#241F23]/35 backdrop-blur-xs"></div>
+    <div id="mobile-nav-panel" class="fixed inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col justify-between border-l border-atelier-border bg-[#FCF9F7] p-6 shadow-float">
+      <div>
+        <div class="flex items-center justify-between border-b border-atelier-border pb-4">
+          <img src="assets/logomarca.png" alt="Ublix" class="h-8 w-auto object-contain" />
+          <button onclick="toggleMobileNav(false)" aria-label="Fechar menu" class="rounded-full border border-atelier-border bg-white p-2 text-atelier-ink">
+            <i data-lucide="x" class="h-4 w-4"></i>
+          </button>
+        </div>
+
+        <nav class="mt-6 flex flex-col gap-3">
+          <a href="#metodologia" onclick="toggleMobileNav(false)" class="flex items-center justify-between rounded-2xl border border-atelier-border bg-white px-4 py-3 text-sm font-semibold text-atelier-ink transition hover:border-[#00B8D9]">
+            <span>Metodologia</span>
+            <span class="h-2 w-2 rounded-full" style="background-color: #00B8D9;"></span>
+          </a>
+          <a href="#catalogo" onclick="toggleMobileNav(false)" class="flex items-center justify-between rounded-2xl border border-atelier-border bg-white px-4 py-3 text-sm font-semibold text-atelier-ink transition hover:border-[#D946EF]">
+            <span>Serviços & Simulador</span>
+            <span class="h-2 w-2 rounded-full" style="background-color: #D946EF;"></span>
+          </a>
+          <a href="#portfolio" onclick="toggleMobileNav(false)" class="flex items-center justify-between rounded-2xl border border-atelier-border bg-white px-4 py-3 text-sm font-semibold text-atelier-ink transition hover:border-[#FF4D79]">
+            <span>Portfólio</span>
+            <span class="h-2 w-2 rounded-full" style="background-color: #FF4D79;"></span>
+          </a>
+          <a href="#contato" onclick="toggleMobileNav(false)" class="flex items-center justify-between rounded-2xl border border-atelier-border bg-white px-4 py-3 text-sm font-semibold text-atelier-ink transition hover:border-[#4F46E5]">
+            <span>Contato</span>
+            <span class="h-2 w-2 rounded-full" style="background-color: #4F46E5;"></span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rounded-2xl border border-atelier-border bg-white p-4 text-xs text-atelier-muted">
+        <p class="font-semibold text-atelier-ink">Sem redesign completo.</p>
+        <p class="mt-1">Evolução pontual e contínua para o seu site ou e-commerce.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Editorial com Efeitos em Texto & Botões Brilhantes -->
+  <section class="relative z-10 overflow-hidden border-b border-atelier-border pt-14 pb-16 sm:pt-20 sm:pb-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-4xl text-center">
+        <!-- Selo com as 6 cores vivas atuais -->
+        <div class="mb-6 inline-flex items-center gap-2.5 rounded-full border border-atelier-border bg-white/90 px-4 py-1.5 text-xs font-medium text-atelier-muted shadow-card backdrop-blur">
+          <span class="flex items-center gap-1.5">
+            <span class="h-2 w-2 rounded-full" style="background-color: #00B8D9;"></span>
+            <span class="h-2 w-2 rounded-full" style="background-color: #D946EF;"></span>
+            <span class="h-2 w-2 rounded-full" style="background-color: #FF4D79;"></span>
+            <span class="h-2 w-2 rounded-full" style="background-color: #00C48C;"></span>
+            <span class="h-2 w-2 rounded-full" style="background-color: #FF7A00;"></span>
+            <span class="h-2 w-2 rounded-full" style="background-color: #4F46E5;"></span>
+          </span>
+          <span>Sem redesign completo • Sem burocracia de agência</span>
+        </div>
+
+        <h1 class="text-3xl font-bold tracking-tight text-atelier-ink sm:text-5xl lg:text-[54px] lg:leading-[1.14]">
+          <span class="text-reveal-mask">
+            <span class="text-reveal-inner">Cuidado técnico,</span>
+          </span>
+          <span class="text-reveal-mask">
+            <span class="text-reveal-inner kinetic-text-gradient font-serif text-[1.14em] font-bold italic" style="animation-delay: 90ms;">clareza visual</span>
+          </span>
+          <br class="hidden sm:inline" />
+          <span class="text-reveal-mask">
+            <span class="text-reveal-inner" style="animation-delay: 160ms;">e evolução contínua para o seu site.</span>
+          </span>
+        </h1>
+
+        <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-atelier-muted sm:text-lg">
+          Seu site ou e-commerce não precisa ser refeito do zero para vender e encantar melhor. Atuo de forma pontual na <strong class="font-semibold text-atelier-ink">organização, usabilidade, estética e rotina técnica</strong> com entregas rápidas e transparentes.
+        </p>
+
+        <!-- Botões Principais com Efeito Shine -->
+        <div class="mt-9 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
+          <a
+            href="#catalogo"
+            class="btn-shine inline-flex w-full items-center justify-center gap-2 rounded-full bg-atelier-ink px-7 py-3.5 text-sm font-semibold text-white shadow-soft hover:bg-[#383036] sm:w-auto"
+          >
+            <span>Explorar Serviços & Simulador</span>
+            <i data-lucide="arrow-down" class="h-4 w-4"></i>
+          </a>
+          <a
+            href="#portfolio"
+            class="btn-shine inline-flex w-full items-center justify-center gap-2 rounded-full border border-atelier-border bg-white px-7 py-3.5 text-sm font-semibold text-atelier-ink shadow-card hover:border-[#FF4D79]/50 sm:w-auto"
+          >
+            <span>Ver Cases & Escopos Prontos</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 3 Cards Resumidos de Valor com Cores Vivas -->
+      <div class="mt-14 grid gap-5 sm:grid-cols-3">
+        <div class="stagger-card rounded-3xl border border-atelier-border bg-white/95 p-6 shadow-card hover:border-[#D946EF]/50" style="--stagger-delay: 60ms; border-top: 3px solid #D946EF;">
+          <div class="flex h-10 w-10 items-center justify-center rounded-2xl" style="background-color: rgba(217, 70, 239, 0.12); color: #D946EF;">
+            <i data-lucide="compass" class="h-5 w-5"></i>
+          </div>
+          <h2 class="mt-4 text-base font-bold text-atelier-ink">Valor Silencioso em UX</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-atelier-muted">
+            Organização de hierarquia, menus, categorias e jornada do usuário para eliminar atritos e confusão na navegação.
+          </p>
+        </div>
+
+        <div class="stagger-card rounded-3xl border border-atelier-border bg-white/95 p-6 shadow-card hover:border-[#FF4D79]/50" style="--stagger-delay: 140ms; border-top: 3px solid #FF4D79;">
+          <div class="flex h-10 w-10 items-center justify-center rounded-2xl" style="background-color: rgba(255, 77, 121, 0.12); color: #FF4D79;">
+            <i data-lucide="wand-2" class="h-5 w-5"></i>
+          </div>
+          <h2 class="mt-4 text-base font-bold text-atelier-ink">Intervenções Cirúrgicas</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-atelier-muted">
+            Ajustes visuais, responsividade mobile, código HTML/CSS/JS e SEO estrutural executados em blocos de 30min a 2h.
+          </p>
+        </div>
+
+        <div class="stagger-card rounded-3xl border border-atelier-border bg-white/95 p-6 shadow-card hover:border-[#FF7A00]/50" style="--stagger-delay: 220ms; border-top: 3px solid #FF7A00;">
+          <div class="flex h-10 w-10 items-center justify-center rounded-2xl" style="background-color: rgba(255, 122, 0, 0.12); color: #FF7A00;">
+            <i data-lucide="shopping-bag" class="h-5 w-5"></i>
+          </div>
+          <h2 class="mt-4 text-base font-bold text-atelier-ink">Rotina Real de E-commerce</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-atelier-muted">
+            Cadastro e padronização de produtos, revisão de filtros, checkout e acompanhamento mensal com relatórios claros.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Metodologia Minimalista -->
+  <section id="metodologia" class="reveal-on-scroll relative z-10 border-b border-atelier-border bg-white/75 py-14 backdrop-blur-xs sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-[#D946EF]">Metodologia Ublix</span>
+          <h2 class="mt-1.5 text-2xl font-bold tracking-tight text-atelier-ink sm:text-3xl">
+            Simples, modular e sob medida para o seu momento
+          </h2>
+        </div>
+        <p class="max-w-md text-sm text-atelier-muted">
+          Você escolhe exatamente o que precisa destravar hoje — seja uma demanda pontual ou um ciclo mensal de evolução.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+        <div class="rounded-3xl border border-atelier-border bg-white p-6 shadow-card transition hover:-translate-y-1 hover:border-[#4F46E5]/50">
+          <span class="font-serif text-3xl font-bold italic text-[#4F46E5]">01.</span>
+          <h3 class="mt-2 text-base font-bold text-atelier-ink">Diagnóstico & Clareza</h3>
+          <p class="mt-2 text-sm leading-relaxed text-atelier-muted">
+            Mapeamos os pontos técnicos, visuais e de navegação que estão segurando a experiência do seu visitante.
+          </p>
+        </div>
+
+        <div class="rounded-3xl border border-atelier-border bg-white p-6 shadow-card transition hover:-translate-y-1 hover:border-[#FF4D79]/50">
+          <span class="font-serif text-3xl font-bold italic text-[#FF4D79]">02.</span>
+          <h3 class="mt-2 text-base font-bold text-atelier-ink">Execução Pontual</h3>
+          <p class="mt-2 text-sm leading-relaxed text-atelier-muted">
+            Aplicamos as melhorias diretamente no seu ambiente com foco em legibilidade, estabilidade e fluidez mobile.
+          </p>
+        </div>
+
+        <div class="rounded-3xl border border-atelier-border bg-white p-6 shadow-card transition hover:-translate-y-1 hover:border-[#00C48C]/50">
+          <span class="font-serif text-3xl font-bold italic text-[#00C48C]">03.</span>
+          <h3 class="mt-2 text-base font-bold text-atelier-ink">Acompanhamento Transparente</h3>
+          <p class="mt-2 text-sm leading-relaxed text-atelier-muted">
+            Entregas documentadas e planejamento contínuo de prioridades para manter seu projeto sempre saudável.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catálogo Interativo das 6 Categorias + Simulador de Escopo Lateral -->
+  <section id="catalogo" class="reveal-on-scroll relative z-10 py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+      <!-- Título & Busca em Tempo Real -->
+      <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-[#D946EF]">Catálogo & Simulador</span>
+          <h2 class="mt-1.5 text-2xl font-bold tracking-tight text-atelier-ink sm:text-4xl">
+            Selecione os serviços por <span class="kinetic-text-gradient font-serif text-[1.14em] italic">especialidade</span>
+          </h2>
+          <p class="mt-2 text-sm text-atelier-muted">
+            Cada categoria possui uma cor vibrante própria para identificar rapidamente o escopo no catálogo e no simulador.
+          </p>
+        </div>
+
+        <!-- Campo de Busca -->
+        <div class="relative w-full lg:w-80">
+          <i data-lucide="search" class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-atelier-muted"></i>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Buscar serviço ou escopo..."
+            class="w-full rounded-full border border-atelier-border bg-white py-3 pl-11 pr-4 text-sm text-atelier-ink placeholder-atelier-muted/70 shadow-card transition focus:border-[#D946EF] focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <!-- Barra de Filtro das 6 Categorias -->
+      <div id="category-filters" class="mt-8 flex flex-wrap gap-2.5" role="tablist"></div>
+
+      <!-- Banner Contextual da Categoria Ativa -->
+      <div id="category-context-banner" class="mt-6"></div>
+
+      <!-- Grid Principal: Catálogo (8 col) + Simulador Sticky (4 col) -->
+      <div class="mt-8 grid gap-8 lg:grid-cols-12 lg:items-start">
+
+        <!-- Lista/Cards de Serviços -->
+        <div class="lg:col-span-8">
+          <div id="services-container" class="grid gap-4 sm:grid-cols-2"></div>
+
+          <!-- Estado Vazio na Busca -->
+          <div id="empty-state" class="hidden rounded-3xl border border-atelier-border bg-white p-12 text-center shadow-card">
+            <i data-lucide="search-x" class="mx-auto h-9 w-9 text-atelier-muted"></i>
+            <h3 class="mt-3 text-base font-bold text-atelier-ink">Nenhum serviço encontrado</h3>
+            <p class="mt-1 text-sm text-atelier-muted">Tente buscar outro termo ou exiba todas as 6 categorias.</p>
+            <button onclick="resetFilters()" class="btn-shine mt-4 rounded-full border border-atelier-border bg-atelier-bg px-5 py-2 text-xs font-semibold text-atelier-ink transition hover:border-[#D946EF]">
+              Mostrar todos os 29 serviços
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulador Sticky no Desktop -->
+        <aside id="desktop-simulator-wrapper" class="hidden lg:sticky lg:top-24 lg:col-span-4 lg:block">
+          <div id="simulator-desktop-slot"></div>
+        </aside>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Barra Flutuante Mobile para o Simulador -->
+  <div class="fixed inset-x-0 bottom-0 z-30 border-t border-atelier-border bg-white/95 px-4 py-3 shadow-float backdrop-blur-md lg:hidden">
+    <div class="mx-auto flex max-w-lg items-center justify-between gap-3">
+      <div>
+        <p class="text-[11px] font-medium text-atelier-muted">Escopo selecionado (<span id="mobile-bar-count">0</span>)</p>
+        <p id="mobile-bar-time" class="font-mono text-sm font-semibold text-[#D946EF]">0 min</p>
+      </div>
+      <button
+        onclick="toggleMobileDrawer(true)"
+        class="btn-shine inline-flex items-center gap-2 rounded-full bg-atelier-ink px-5 py-2.5 text-xs font-semibold text-white shadow-soft"
+      >
+        <i data-lucide="sliders-horizontal" class="h-3.5 w-3.5"></i>
+        <span>Revisar & Enviar</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Drawer Mobile do Simulador -->
+  <div id="mobile-simulator-drawer" class="fixed inset-0 z-50 hidden lg:hidden" role="dialog" aria-modal="true">
+    <div onclick="toggleMobileDrawer(false)" class="fixed inset-0 bg-[#241F23]/40 backdrop-blur-xs"></div>
+    <div class="fixed inset-x-0 bottom-0 max-h-[90vh] overflow-y-auto rounded-t-3xl border-t border-atelier-border bg-atelier-bg p-5 shadow-float">
+      <div class="mb-3 flex items-center justify-between">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-atelier-muted">Simulador Ublix</span>
+        <button onclick="toggleMobileDrawer(false)" class="rounded-full border border-atelier-border bg-white p-2 text-atelier-ink">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div id="simulator-mobile-slot"></div>
+    </div>
+  </div>
+
+  <!-- Vitrine de Portfólio & Cases com Presets -->
+  <section id="portfolio" class="reveal-on-scroll relative z-10 border-t border-atelier-border bg-white/90 py-16 backdrop-blur-xs sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-[#FF4D79]">Portfólio & Cases</span>
+          <h2 class="mt-1.5 text-2xl font-bold tracking-tight text-atelier-ink sm:text-4xl">
+            Impacto real sem precisar <span class="font-serif text-[1.14em] italic text-[#FF4D79]">recomeçar do zero</span>
+          </h2>
+        </div>
+        <p class="max-w-md text-sm text-atelier-muted">
+          Explore cenários reais e clique em <strong class="font-semibold text-atelier-ink">"Carregar escopo parecido no simulador"</strong> para testar uma combinação pronta.
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-8 md:grid-cols-3">
+
+        <!-- Case 1: E-commerce Editorial & Moda -->
+        <article class="stagger-card group flex flex-col overflow-hidden rounded-3xl border border-atelier-border bg-atelier-bg/80 shadow-card hover:border-[#D946EF]/50" style="--stagger-delay: 60ms;">
+          <div class="relative aspect-video w-full overflow-hidden" style="background-color: rgba(217, 70, 239, 0.09);">
+            <img
+              src="https://placehold.co/800x450/F9E8FC/D946EF?text=E-commerce+Editorial+%26+Moda"
+              alt="Case E-commerce Editorial e Moda"
+              onerror="this.src='https://placehold.co/800x450/FCF9F7/241F23?text=Ublix+Moda'"
+              class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+            <span class="absolute top-3.5 left-3.5 rounded-full border border-[#D946EF]/35 bg-white/95 px-3 py-1 text-[11px] font-semibold text-[#D946EF] backdrop-blur">
+              E-commerce Editorial & Moda
+            </span>
+          </div>
+
+          <div class="flex flex-1 flex-col p-6">
+            <h3 class="text-lg font-bold text-atelier-ink">Curadoria Visual, Categorias & Jornada Mobile</h3>
+
+            <div class="mt-3.5 space-y-2 rounded-2xl border border-atelier-border bg-white p-3.5 text-xs">
+              <p class="text-atelier-muted"><strong class="text-atelier-ink">Antes:</strong> Coleções misturadas, banners desalinhados no celular e textos pouco legíveis.</p>
+              <p class="text-atelier-muted"><strong class="text-[#D946EF]">Depois:</strong> Menus intuitivos, hierarquia elegante, banners adaptados e leitura fluida no mobile.</p>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style="background-color: rgba(217, 70, 239, 0.12); color: #D946EF;">Organização de categorias</span>
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style="background-color: rgba(255, 77, 121, 0.12); color: #FF4D79;">Ajustes de banners</span>
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style="background-color: rgba(0, 184, 217, 0.12); color: #00B8D9;">Responsividade</span>
+            </div>
+
+            <div class="mt-6 pt-2">
+              <button
+                onclick="loadPreset(['cat2-2', 'cat2-4', 'cat3-1', 'cat3-3', 'cat1-2'], 'Escopo E-commerce Editorial & Moda carregado!')"
+                class="btn-shine flex w-full items-center justify-center gap-2 rounded-full border border-[#D946EF]/45 bg-white px-4 py-2.5 text-xs font-semibold text-[#D946EF] hover:bg-[#D946EF] hover:text-white"
+              >
+                <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+                Carregar escopo parecido no simulador
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Case 2: Catálogo & Loja Especializada -->
+        <article class="stagger-card group flex flex-col overflow-hidden rounded-3xl border border-atelier-border bg-atelier-bg/80 shadow-card hover:border-[#FF7A00]/50" style="--stagger-delay: 140ms;">
+          <div class="relative aspect-video w-full overflow-hidden" style="background-color: rgba(255, 122, 0, 0.09);">
+            <img
+              src="https://placehold.co/800x450/FFF0E0/FF7A00?text=Cat%C3%A1logo+%26+Loja+Especializada"
+              alt="Case Catálogo e Loja Especializada"
+              onerror="this.src='https://placehold.co/800x450/FCF9F7/241F23?text=Ublix+Catalogo'"
+              class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+            <span class="absolute top-3.5 left-3.5 rounded-full border border-[#FF7A00]/35 bg-white/95 px-3 py-1 text-[11px] font-semibold text-[#FF7A00] backdrop-blur">
+              Catálogo & Loja Especializada
+            </span>
+          </div>
+
+          <div class="flex flex-1 flex-col p-6">
+            <h3 class="text-lg font-bold text-atelier-ink">Padronização de Produtos, Filtros & Checkout</h3>
+
+            <div class="mt-3.5 space-y-2 rounded-2xl border border-atelier-border bg-white p-3.5 text-xs">
+              <p class="text-atelier-muted"><strong class="text-atelier-ink">Antes:</strong> Fichas de produtos incompletas, filtros confusos e abandono na etapa final.</p>
+              <p class="text-atelier-muted"><strong class="text-[#FF7A00]">Depois:</strong> Catálogo padronizado, filtros lógicos por atributo e fluxo de checkout limpo.</p>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style="background-color: rgba(255, 122, 0, 0.12); color: #FF7A00;">Revisão de produtos</span>
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style="background-color: rgba(255, 122, 0, 0.12); color: #FF7A00;">Ajustes em filtros</span>
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style="background-color: rgba(255, 122, 0, 0.12); color: #FF7A00;">Revisão de checkout</span>
+            </div>
+
+            <div class="mt-6 pt-2">
+              <button
+                onclick="loadPreset(['cat5-2', 'cat5-3', 'cat5-4', 'cat2-3'], 'Escopo Catálogo & Loja Especializada carregado!')"
+                class="btn-shine flex w-full items-center justify-center gap-2 rounded-full border border-[#FF7A00]/45 bg-white px-4 py-2.5 text-xs font-semibold text-[#FF7A00] hover:bg-[#FF7A00] hover:text-white"
+              >
+                <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+                Carregar escopo parecido no simulador
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Case 3: Site Institucional & Serviços -->
+        <article class="stagger-card group flex flex-col overflow-hidden rounded-3xl border border-atelier-border bg-atelier-bg/80 shadow-card hover:border-[#00C48C]/50" style="--stagger-delay: 220ms;">
+          <div class="relative aspect-video w-full overflow-hidden" style="background-color: rgba(0, 196, 140, 0.09);">
+            <img
+              src="https://placehold.co/800x450/E3FBF4/00C48C?text=Site+Institucional+%26+Servi%C3%A7os"
+              alt="Case Site Institucional e Serviços"
+              onerror="this.src='https://placehold.co/800x450/FCF9F7/241F23?text=Ublix+Institucional'"
+              class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+            <span class="absolute top-3.5 left-3.5 rounded-full border border-[#00C48C]/35 bg-white/95 px-3 py-1 text-[11px] font-semibold text-[#00C48C] backdrop-blur">
+              Site Institucional & Serviços
+            </span>
+          </div>
+
+          <div class="flex flex-1 flex-col p-6">
+            <h3 class="text-lg font-bold text-atelier-ink">Estrutura Semântica, Páginas Institucionais & Revisão</h3>
+
+            <div class="mt-3.5 space-y-2 rounded-2xl border border-atelier-border bg-white p-3.5 text-xs">
+              <p class="text-atelier-muted"><strong class="text-atelier-ink">Antes:</strong> Páginas institucionais desatualizadas, headings sem hierarquia e imagens pesadas.</p>
+              <p class="text-atelier-muted"><strong class="text-[#00C48C]">Depois:</strong> Estrutura H1–H3 organizada, SEO On-Page técnico limpo e navegação institucional clara.</p>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style="background-color: rgba(0, 196, 140, 0.12); color: #00C48C;">Headings & SEO On-Page</span>
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style="background-color: rgba(217, 70, 239, 0.12); color: #D946EF;">Páginas institucionais</span>
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style="background-color: rgba(79, 70, 229, 0.12); color: #4F46E5;">Análise técnica</span>
+            </div>
+
+            <div class="mt-6 pt-2">
+              <button
+                onclick="loadPreset(['cat2-5', 'cat4-1', 'cat4-3', 'cat4-6', 'cat6-1'], 'Escopo Site Institucional & Serviços carregado!')"
+                class="btn-shine flex w-full items-center justify-center gap-2 rounded-full border border-[#00C48C]/45 bg-white px-4 py-2.5 text-xs font-semibold text-[#00C48C] hover:bg-[#00C48C] hover:text-white"
+              >
+                <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+                Carregar escopo parecido no simulador
+              </button>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção de Contato Direto -->
+  <section id="contato" class="reveal-on-scroll relative z-10 border-t border-atelier-border bg-atelier-bg/85 py-16 pb-28 backdrop-blur-xs sm:py-24 sm:pb-24">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div class="rounded-3xl border border-atelier-border bg-white p-8 shadow-soft sm:p-12">
+        <div class="text-center">
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-[#4F46E5]">Contato • Ublix</span>
+          <h2 class="mt-2 text-2xl font-bold tracking-tight text-atelier-ink sm:text-4xl">
+            Vamos conversar sobre o <span class="kinetic-text-gradient font-serif text-[1.14em] italic">próximo passo</span> do seu site?
+          </h2>
+          <p class="mx-auto mt-3 max-w-xl text-sm text-atelier-muted sm:text-base">
+            Envie o endereço do seu projeto e o que gostaria de organizar ou ajustar. Retorno com clareza e sem compromisso.
+          </p>
+        </div>
+
+        <form onsubmit="handleDirectContact(event)" class="mx-auto mt-8 max-w-xl space-y-4">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="contact-name" class="block text-xs font-semibold text-atelier-ink">Seu nome</label>
+              <input
+                type="text"
+                id="contact-name"
+                required
+                placeholder="Ex: Camila Rocha"
+                class="mt-1.5 w-full rounded-2xl border border-atelier-border bg-atelier-bg/60 px-4 py-3 text-sm text-atelier-ink placeholder-atelier-muted/60 transition focus:border-[#D946EF] focus:bg-white focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="contact-site" class="block text-xs font-semibold text-atelier-ink">Seu site ou loja</label>
+              <input
+                type="text"
+                id="contact-site"
+                required
+                placeholder="ex: suamarca.com.br"
+                class="mt-1.5 w-full rounded-2xl border border-atelier-border bg-atelier-bg/60 px-4 py-3 text-sm text-atelier-ink placeholder-atelier-muted/60 transition focus:border-[#D946EF] focus:bg-white focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="contact-note" class="block text-xs font-semibold text-atelier-ink">O que você gostaria de melhorar?</label>
+            <textarea
+              id="contact-note"
+              rows="3"
+              required
+              placeholder="Descreva brevemente suas prioridades técnicas, visuais ou de e-commerce..."
+              class="mt-1.5 w-full rounded-2xl border border-atelier-border bg-atelier-bg/60 px-4 py-3 text-sm text-atelier-ink placeholder-atelier-muted/60 transition focus:border-[#D946EF] focus:bg-white focus:outline-none"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="btn-shine flex w-full items-center justify-center gap-2 rounded-full bg-atelier-ink px-6 py-3.5 text-sm font-semibold text-white shadow-soft hover:bg-[#383036]"
+          >
+            <i data-lucide="message-circle" class="h-4 w-4 text-[#F0ABFC]"></i>
+            <span>Iniciar Conversa no WhatsApp</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rodapé Elegante -->
+  <footer class="relative z-10 border-t border-atelier-border bg-white py-10 pb-24 lg:pb-10">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
+      <div>
+        <a href="#" class="inline-flex items-center justify-center sm:justify-start" aria-label="Ublix">
+          <img src="assets/logotipo-ublix-pq.png" alt="Ublix" class="h-12 w-auto object-contain sm:h-14" />
+        </a>
+        <p class="mt-2.5 text-xs text-atelier-muted">
+          Manutenção Técnica • Organização & Usabilidade • Ajustes Visuais & UX • SEO Estrutural • E-commerce
+        </p>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-6 text-xs font-medium text-atelier-muted">
+        <a href="#metodologia" class="hover:text-atelier-ink">Metodologia</a>
+        <a href="#catalogo" class="hover:text-atelier-ink">Serviços & Simulador</a>
+        <a href="#portfolio" class="hover:text-atelier-ink">Portfólio</a>
+        <a href="#contato" class="hover:text-atelier-ink">Contato</a>
+      </div>
+
+      <p class="font-mono text-xs text-atelier-muted">
+        © <span id="current-year"></span> ublix
+      </p>
+    </div>
+  </footer>
+
+  <!-- Lógica JavaScript Pura (ES6+) -->
+  <script>
+    const WHATSAPP_NUMBER = '5511998521885';
+
+    const CATEGORIES = [
+      {
+        id: 'cat1',
+        shortName: 'Manutenção Técnica',
+        fullTitle: 'CATEGORIA 1 — MANUTENÇÃO TÉCNICA',
+        subtitle: 'Serviços ligados à estabilidade e funcionamento do site / e-commerce.',
+        badge: 'Estabilidade & Código',
+        icon: 'wrench',
+        accent: '#00B8D9',
+        tint: 'rgba(0, 184, 217, 0.10)',
+        borderTint: 'rgba(0, 184, 217, 0.34)',
+        notice: null
+      },
+      {
+        id: 'cat2',
+        shortName: 'Organização & Usabilidade',
+        fullTitle: 'CATEGORIA 2 — ORGANIZAÇÃO & USABILIDADE (SEU DIFERENCIAL)',
+        subtitle: 'Aqui mora seu valor silencioso.',
+        badge: 'Seu Diferencial',
+        icon: 'compass',
+        accent: '#D946EF',
+        tint: 'rgba(217, 70, 239, 0.10)',
+        borderTint: 'rgba(217, 70, 239, 0.34)',
+        notice: null
+      },
+      {
+        id: 'cat3',
+        shortName: 'Ajustes Visuais & UX',
+        fullTitle: 'CATEGORIA 3 — AJUSTES VISUAIS & UX',
+        subtitle: 'Sem redesign completo. Sem agência.',
+        badge: 'Estética & UX',
+        icon: 'sparkles',
+        accent: '#FF4D79',
+        tint: 'rgba(255, 77, 121, 0.10)',
+        borderTint: 'rgba(255, 77, 121, 0.34)',
+        notice: null
+      },
+      {
+        id: 'cat4',
+        shortName: 'SEO Técnico & On-Page',
+        fullTitle: 'CATEGORIA 4 — SEO TÉCNICO & ON-PAGE',
+        subtitle: 'Estrutura semântica e otimização técnica para mecanismos de busca.',
+        badge: 'SEO Estrutural',
+        icon: 'search',
+        accent: '#00C48C',
+        tint: 'rgba(0, 196, 140, 0.10)',
+        borderTint: 'rgba(0, 196, 140, 0.34)',
+        notice: 'Atuo com SEO técnico e estrutural, não com posicionamento garantido.'
+      },
+      {
+        id: 'cat5',
+        shortName: 'Suporte & E-commerce',
+        fullTitle: 'CATEGORIA 5 — SUPORTE & OPERAÇÃO DE E-COMMERCE',
+        subtitle: 'Rotina real. Nada glamouroso. Muito valioso.',
+        badge: 'Operação Real',
+        icon: 'shopping-bag',
+        accent: '#FF7A00',
+        tint: 'rgba(255, 122, 0, 0.10)',
+        borderTint: 'rgba(255, 122, 0, 0.34)',
+        notice: null
+      },
+      {
+        id: 'cat6',
+        shortName: 'Análise & Acompanhamento',
+        fullTitle: 'CATEGORIA 6 — ANÁLISE & ACOMPANHAMENTO',
+        subtitle: 'Aqui entra a base de tudo.',
+        badge: 'Diagnóstico & Ciclo',
+        icon: 'bar-chart-3',
+        accent: '#4F46E5',
+        tint: 'rgba(79, 70, 229, 0.10)',
+        borderTint: 'rgba(79, 70, 229, 0.34)',
+        notice: null
+      }
+    ];
+
+    const SERVICES = [
+      // Categoria 1 — Manutenção Técnica
+      { id: 'cat1-1', categoryId: 'cat1', name: 'Correção de bugs visuais', scope: 'Quebras de layout, erros de CSS, ajustes pontuais', timeLabel: '30min – 1h', minMinutes: 30, maxMinutes: 60 },
+      { id: 'cat1-2', categoryId: 'cat1', name: 'Ajustes de responsividade', scope: 'Mobile / tablet', timeLabel: '45min – 1h30', minMinutes: 45, maxMinutes: 90 },
+      { id: 'cat1-3', categoryId: 'cat1', name: 'Ajustes em HTML/CSS/JS', scope: 'Pequenas melhorias ou correções', timeLabel: '1h – 2h', minMinutes: 60, maxMinutes: 120 },
+      { id: 'cat1-4', categoryId: 'cat1', name: 'Atualizações simples', scope: 'Tema, plugins (sem conflito grave)', timeLabel: '30min – 1h', minMinutes: 30, maxMinutes: 60 },
+      { id: 'cat1-5', categoryId: 'cat1', name: 'Revisão técnica geral', scope: 'Olhar preventivo', timeLabel: '1h', minMinutes: 60, maxMinutes: 60 },
+
+      // Categoria 2 — Organização & Usabilidade
+      { id: 'cat2-1', categoryId: 'cat2', name: 'Organização de páginas', scope: 'Hierarquia, menus, fluxo', timeLabel: '1h – 2h', minMinutes: 60, maxMinutes: 120 },
+      { id: 'cat2-2', categoryId: 'cat2', name: 'Organização de categorias', scope: 'Lógica, clareza, navegação', timeLabel: '1h – 2h', minMinutes: 60, maxMinutes: 120 },
+      { id: 'cat2-3', categoryId: 'cat2', name: 'Padronização de conteúdo', scope: 'Títulos, textos, estrutura', timeLabel: '1h – 2h', minMinutes: 60, maxMinutes: 120 },
+      { id: 'cat2-4', categoryId: 'cat2', name: 'Ajustes de jornada do usuário', scope: 'Redução de confusão', timeLabel: '1h – 2h', minMinutes: 60, maxMinutes: 120 },
+      { id: 'cat2-5', categoryId: 'cat2', name: 'Revisão de páginas institucionais', scope: 'Sobre, contato, políticas', timeLabel: '45min – 1h30', minMinutes: 45, maxMinutes: 90 },
+
+      // Categoria 3 — Ajustes Visuais & UX
+      { id: 'cat3-1', categoryId: 'cat3', name: 'Ajustes visuais pontuais', scope: 'Espaçamento, tipografia, cores', timeLabel: '45min – 1h30', minMinutes: 45, maxMinutes: 90 },
+      { id: 'cat3-2', categoryId: 'cat3', name: 'Melhorias de legibilidade', scope: 'Textos, contraste', timeLabel: '30min – 1h', minMinutes: 30, maxMinutes: 60 },
+      { id: 'cat3-3', categoryId: 'cat3', name: 'Ajustes de banners', scope: 'Posicionamento e adaptação', timeLabel: '30min – 1h', minMinutes: 30, maxMinutes: 60 },
+      { id: 'cat3-4', categoryId: 'cat3', name: 'Revisão de consistência visual', scope: 'Site como um todo', timeLabel: '1h – 2h', minMinutes: 60, maxMinutes: 120 },
+
+      // Categoria 4 — SEO Técnico & On-Page
+      { id: 'cat4-1', categoryId: 'cat4', name: 'Revisão de títulos (title)', scope: 'SEO on-page', timeLabel: '30min – 1h', minMinutes: 30, maxMinutes: 60 },
+      { id: 'cat4-2', categoryId: 'cat4', name: 'Revisão de descrições (meta)', scope: 'SEO on-page', timeLabel: '30min – 1h', minMinutes: 30, maxMinutes: 60 },
+      { id: 'cat4-3', categoryId: 'cat4', name: 'Estrutura de headings (H1–H3)', scope: 'Organização semântica', timeLabel: '45min – 1h', minMinutes: 45, maxMinutes: 60 },
+      { id: 'cat4-4', categoryId: 'cat4', name: 'URLs amigáveis', scope: 'Ajustes e padronização', timeLabel: '30min – 1h', minMinutes: 30, maxMinutes: 60 },
+      { id: 'cat4-5', categoryId: 'cat4', name: 'SEO técnico básico', scope: 'Indexação, estrutura geral', timeLabel: '1h – 2h', minMinutes: 60, maxMinutes: 120 },
+      { id: 'cat4-6', categoryId: 'cat4', name: 'Revisão de imagens', scope: 'Alt text, peso', timeLabel: '45min – 1h30', minMinutes: 45, maxMinutes: 90 },
+
+      // Categoria 5 — Suporte & Operação de E-commerce
+      { id: 'cat5-1', categoryId: 'cat5', name: 'Cadastro de produtos', scope: 'Conteúdo + organização', timeLabel: '10–20min por produto', minMinutes: 10, maxMinutes: 20, perUnit: true, defaultQty: 5 },
+      { id: 'cat5-2', categoryId: 'cat5', name: 'Revisão de produtos existentes', scope: 'Correção e padronização', timeLabel: '5–15min por produto', minMinutes: 5, maxMinutes: 15, perUnit: true, defaultQty: 10 },
+      { id: 'cat5-3', categoryId: 'cat5', name: 'Ajustes em filtros', scope: 'Usabilidade e lógica', timeLabel: '45min – 1h30', minMinutes: 45, maxMinutes: 90 },
+      { id: 'cat5-4', categoryId: 'cat5', name: 'Revisão de checkout', scope: 'Fluxo e clareza', timeLabel: '45min – 1h', minMinutes: 45, maxMinutes: 60 },
+      { id: 'cat5-5', categoryId: 'cat5', name: 'Suporte técnico operacional', scope: 'Demandas do dia a dia', timeLabel: 'variável', minMinutes: 0, maxMinutes: 0, isVariable: true },
+
+      // Categoria 6 — Análise & Acompanhamento
+      { id: 'cat6-1', categoryId: 'cat6', name: 'Análise técnica inicial (paga)', scope: 'Checklist completo', timeLabel: '1h30 – 2h', minMinutes: 90, maxMinutes: 120 },
+      { id: 'cat6-2', categoryId: 'cat6', name: 'Análise mensal de evolução', scope: 'O que melhorar', timeLabel: '45min – 1h', minMinutes: 45, maxMinutes: 60 },
+      { id: 'cat6-3', categoryId: 'cat6', name: 'Relatório mensal', scope: 'Transparência', timeLabel: '30min', minMinutes: 30, maxMinutes: 30 },
+      { id: 'cat6-4', categoryId: 'cat6', name: 'Planejamento de prioridades', scope: 'Próximo ciclo', timeLabel: '30m', minMinutes: 30, maxMinutes: 30 }
+    ];
+
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let clientSiteUrl = '';
+    const selectedServices = new Map();
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('current-year').textContent = new Date().getFullYear();
+
+      initPreloader();
+      initScrollProgressAndReveal();
+      initParallaxOrbs();
+      initAmbientGeometry();
+      initNavSlidingIndicator();
+
+      renderCategoryFilters();
+      renderContextBanner();
+      renderServices();
+      renderSimulators();
+
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        renderServices();
+      });
+
+      lucide.createIcons();
+    });
+
+    // Gera cubos e círculos 2D vazados com linhas finas, transparência, gravidade e fade in/out
+    function initAmbientGeometry() {
+      const container = document.getElementById('ambient-geometry-layer');
+      if (!container || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const palette = ['#D946EF', '#00B8D9', '#FF4D79', '#00C48C', '#FF7A00', '#4F46E5'];
+      const shapes = [
+        { type: 'cube',   top: 8,  left: 6,  size: 46, color: palette[0], dur: 17, delay: 0,   drift: 16,  rot: -10 },
+        { type: 'circle', top: 14, left: 88, size: 54, color: palette[1], dur: 19, delay: 2.5, drift: -18, rot: 0   },
+        { type: 'cube',   top: 32, left: 92, size: 38, color: palette[2], dur: 15, delay: 5,   drift: -14, rot: 14  },
+        { type: 'circle', top: 44, left: 4,  size: 42, color: palette[3], dur: 21, delay: 1.5, drift: 20,  rot: 0   },
+        { type: 'cube',   top: 62, left: 85, size: 52, color: palette[4], dur: 18, delay: 7,   drift: -15, rot: -16 },
+        { type: 'circle', top: 74, left: 10, size: 60, color: palette[5], dur: 22, delay: 4,   drift: 14,  rot: 0   },
+        { type: 'cube',   top: 22, left: 26, size: 32, color: palette[1], dur: 16, delay: 8.5, drift: 12,  rot: 12  },
+        { type: 'circle', top: 56, left: 72, size: 34, color: palette[0], dur: 20, delay: 3.2, drift: -12, rot: 0   },
+        { type: 'cube',   top: 84, left: 48, size: 40, color: palette[2], dur: 17, delay: 6.2, drift: 15,  rot: -8  },
+        { type: 'circle', top: 18, left: 66, size: 36, color: palette[3], dur: 18, delay: 9.5, drift: -10, rot: 0   }
+      ];
+
+      container.innerHTML = shapes.map(s => {
+        const svgMarkup = s.type === 'cube'
+          ? `<svg width="${s.size}" height="${s.size}" viewBox="0 0 64 64" fill="none" stroke="${s.color}" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+               <polygon points="32,6 56,19 56,45 32,58 8,45 8,19" />
+               <polyline points="8,19 32,32 56,19" />
+               <line x1="32" y1="32" x2="32" y2="58" />
+             </svg>`
+          : `<svg width="${s.size}" height="${s.size}" viewBox="0 0 64 64" fill="none" stroke="${s.color}" stroke-width="1.25">
+               <circle cx="32" cy="32" r="25" />
+             </svg>`;
+
+        return `
+          <div
+            class="geo-shape"
+            style="
+              top: ${s.top}%;
+              left: ${s.left}%;
+              --geo-duration: ${s.dur}s;
+              --geo-delay: ${s.delay}s;
+              --geo-drift-x: ${s.drift}px;
+              --geo-rot-start: ${s.rot}deg;
+              --geo-rot-mid: ${s.rot + 14}deg;
+              --geo-rot-end: ${s.rot + 28}deg;
+              --geo-opacity: 0.36;
+            "
+          >
+            ${svgMarkup}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function initPreloader() {
+      const preloader = document.getElementById('ublix-preloader');
+      const bar = document.getElementById('preloader-bar');
+      const percent = document.getElementById('preloader-percent');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (prefersReduced) {
+        bar.style.width = '100%';
+        percent.textContent = '100%';
+        preloader.classList.add('is-done');
+        return;
+      }
+
+      let progress = 0;
+      const timer = setInterval(() => {
+        progress += Math.floor(Math.random() * 18) + 12;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(timer);
+          bar.style.width = '100%';
+          percent.textContent = '100%';
+          setTimeout(() => {
+            preloader.classList.add('is-done');
+          }, 220);
+        } else {
+          bar.style.width = `${progress}%`;
+          percent.textContent = `${progress}%`;
+        }
+      }, 65);
+    }
+
+    function initScrollProgressAndReveal() {
+      const progressBar = document.getElementById('scroll-progress-bar');
+
+      const updateProgress = () => {
+        const doc = document.documentElement;
+        const scrollable = doc.scrollHeight - doc.clientHeight;
+        const pct = scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 0;
+        progressBar.style.width = `${pct}%`;
+      };
+
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+
+      document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+    }
+
+    function initParallaxOrbs() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const root = document.documentElement;
+
+      window.addEventListener('pointermove', (e) => {
+        const normX = (e.clientX / window.innerWidth - 0.5) * 2;
+        const normY = (e.clientY / window.innerHeight - 0.5) * 2;
+        root.style.setProperty('--parallax-x', `${(normX * 26).toFixed(1)}px`);
+        root.style.setProperty('--parallax-y', `${(normY * 22).toFixed(1)}px`);
+      }, { passive: true });
+    }
+
+    function initNavSlidingIndicator() {
+      const nav = document.getElementById('desktop-nav');
+      const indicator = document.getElementById('nav-sliding-indicator');
+      if (!nav || !indicator) return;
+
+      const links = nav.querySelectorAll('[data-nav-link]');
+
+      const moveToLink = (link) => {
+        const navRect = nav.getBoundingClientRect();
+        const linkRect = link.getBoundingClientRect();
+        const x = linkRect.left - navRect.left;
+        indicator.style.width = `${linkRect.width}px`;
+        indicator.style.transform = `translateX(${x}px)`;
+        indicator.style.opacity = '1';
+      };
+
+      links.forEach(link => {
+        link.addEventListener('mouseenter', () => moveToLink(link));
+        link.addEventListener('focus', () => moveToLink(link));
+        link.addEventListener('click', () => moveToLink(link));
+      });
+
+      nav.addEventListener('mouseleave', () => {
+        indicator.style.opacity = '0';
+      });
+    }
+
+    function toggleMobileNav(open) {
+      const drawer = document.getElementById('mobile-nav-drawer');
+      if (open) {
+        drawer.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      } else {
+        drawer.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function syncAmbientColors(catId) {
+      const root = document.documentElement;
+      if (catId === 'all') {
+        root.style.setProperty('--ambient-a', '#D946EF');
+        root.style.setProperty('--ambient-b', '#00B8D9');
+        root.style.setProperty('--ambient-c', '#FF4D79');
+        return;
+      }
+      const cat = getCategory(catId);
+      if (cat) {
+        root.style.setProperty('--ambient-a', cat.accent);
+        root.style.setProperty('--ambient-b', '#FF4D79');
+        root.style.setProperty('--ambient-c', cat.accent);
+      }
+    }
+
+    function getCategory(catId) {
+      return CATEGORIES.find(c => c.id === catId);
+    }
+
+    function renderCategoryFilters() {
+      const container = document.getElementById('category-filters');
+      const isAll = activeCategory === 'all';
+
+      let html = `
+        <button
+          onclick="selectCategory('all')"
+          class="btn-shine inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+            isAll
+              ? 'border-atelier-ink bg-atelier-ink text-white shadow-card'
+              : 'border-atelier-border bg-white text-atelier-muted hover:border-atelier-ink/30 hover:text-atelier-ink'
+          }"
+        >
+          <span>Todas (${SERVICES.length})</span>
+        </button>
+      `;
+
+      CATEGORIES.forEach(cat => {
+        const active = activeCategory === cat.id;
+        const count = SERVICES.filter(s => s.categoryId === cat.id).length;
+
+        const styleAttr = active
+          ? `background-color: ${cat.tint}; border-color: ${cat.accent}; color: #241F23; box-shadow: 0 6px 20px -6px ${cat.borderTint};`
+          : '';
+
+        html += `
+          <button
+            onclick="selectCategory('${cat.id}')"
+            style="${styleAttr}"
+            class="btn-shine inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+              active
+                ? ''
+                : 'border-atelier-border bg-white text-atelier-muted hover:text-atelier-ink'
+            }"
+          >
+            <span class="h-2.5 w-2.5 rounded-full" style="background-color: ${cat.accent};"></span>
+            <span>${cat.shortName}</span>
+            <span class="rounded-full bg-atelier-bg px-2 py-0.5 font-mono text-[11px] text-atelier-muted">${count}</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function selectCategory(catId) {
+      activeCategory = catId;
+      syncAmbientColors(catId);
+      renderCategoryFilters();
+      renderContextBanner();
+      renderServices();
+    }
+
+    function resetFilters() {
+      activeCategory = 'all';
+      searchQuery = '';
+      syncAmbientColors('all');
+      document.getElementById('search-input').value = '';
+      renderCategoryFilters();
+      renderContextBanner();
+      renderServices();
+    }
+
+    function renderContextBanner() {
+      const box = document.getElementById('category-context-banner');
+
+      if (activeCategory === 'all') {
+        box.innerHTML = `
+          <div class="stagger-card flex flex-col justify-between gap-3 rounded-3xl border border-atelier-border bg-white p-5 shadow-card sm:flex-row sm:items-center" style="--stagger-delay: 0ms;">
+            <div>
+              <h3 class="text-sm font-bold text-atelier-ink sm:text-base">Visão Geral das 6 Especialidades</h3>
+              <p class="mt-0.5 text-xs text-atelier-muted sm:text-sm">Combine entregas pontuais de diferentes categorias no simulador ao lado.</p>
+            </div>
+            <div class="inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold" style="background-color: rgba(0, 196, 140, 0.10); border-color: rgba(0, 196, 140, 0.34); color: #00A878;">
+              <i data-lucide="shield-check" class="h-3.5 w-3.5 shrink-0"></i>
+              <span>Atuo com SEO técnico e estrutural, não com posicionamento garantido.</span>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const cat = getCategory(activeCategory);
+      if (!cat) return;
+
+      const noticeHtml = cat.notice
+        ? `<div class="mt-3.5 flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-xs font-semibold sm:text-sm" style="background-color: ${cat.tint}; border-color: ${cat.borderTint}; color: #241F23;">
+             <i data-lucide="lock" class="h-4 w-4 shrink-0" style="color: ${cat.accent};"></i>
+             <span>${cat.notice}</span>
+           </div>`
+        : '';
+
+      box.innerHTML = `
+        <div class="stagger-card rounded-3xl border border-atelier-border bg-white p-6 shadow-card" style="--stagger-delay: 0ms; border-left: 4px solid ${cat.accent};">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="flex h-9 w-9 items-center justify-center rounded-2xl" style="background-color: ${cat.tint}; color: ${cat.accent};">
+                <i data-lucide="${cat.icon}" class="h-4 w-4"></i>
+              </span>
+              <h3 class="text-base font-bold text-atelier-ink sm:text-lg">${cat.fullTitle}</h3>
+            </div>
+            <span class="rounded-full border px-3 py-1 text-xs font-semibold" style="background-color: ${cat.tint}; border-color: ${cat.borderTint}; color: ${cat.accent};">
+              ${cat.badge}
+            </span>
+          </div>
+          <p class="mt-2.5 text-sm text-atelier-muted">${cat.subtitle}</p>
+          ${noticeHtml}
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderServices() {
+      const container = document.getElementById('services-container');
+      const emptyState = document.getElementById('empty-state');
+
+      const filtered = SERVICES.filter(s => {
+        const matchCat = activeCategory === 'all' || s.categoryId === activeCategory;
+        const matchText =
+          !searchQuery ||
+          s.name.toLowerCase().includes(searchQuery) ||
+          s.scope.toLowerCase().includes(searchQuery);
+        return matchCat && matchText;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      container.innerHTML = filtered.map((service, index) => {
+        const cat = getCategory(service.categoryId);
+        const isSelected = selectedServices.has(service.id);
+        const delayMs = Math.min(index * 35, 350);
+
+        const cardStyle = isSelected
+          ? `--stagger-delay: ${delayMs}ms; border-color: ${cat.accent}; border-top: 3px solid ${cat.accent}; background-color: ${cat.tint};`
+          : `--stagger-delay: ${delayMs}ms; border-top: 3px solid ${cat.accent};`;
+
+        const btnStyle = isSelected
+          ? `background-color: ${cat.accent}; border-color: ${cat.accent}; color: #FFFFFF;`
+          : `border-color: #EAE2DC; color: #241F23;`;
+
+        return `
+          <div
+            style="${cardStyle}"
+            class="stagger-card flex flex-col justify-between rounded-3xl border border-atelier-border bg-white p-5 shadow-card hover:shadow-soft"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold" style="color: ${cat.accent};">
+                  <span class="h-2 w-2 rounded-full" style="background-color: ${cat.accent};"></span>
+                  ${cat.shortName}
+                </span>
+                <span
+                  style="background-color: ${cat.tint}; border-color: ${cat.borderTint}; color: ${cat.accent};"
+                  class="inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold"
+                >
+                  <i data-lucide="clock" class="h-3 w-3"></i>
+                  ${service.timeLabel}
+                </span>
+              </div>
+
+              <h4 class="mt-3 text-base font-bold text-atelier-ink leading-snug">
+                ${service.name}
+              </h4>
+
+              <p class="mt-2 text-xs leading-relaxed text-atelier-muted sm:text-sm">
+                <span class="font-semibold text-atelier-ink/80">O que envolve:</span> ${service.scope}
+              </p>
+
+              ${
+                service.categoryId === 'cat4'
+                  ? `<p class="mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold" style="color: #00A878;">
+                       <i data-lucide="shield-alert" class="h-3.5 w-3.5 shrink-0"></i>
+                       Atuo com SEO técnico e estrutural, não com posicionamento garantido.
+                     </p>`
+                  : ''
+              }
+            </div>
+
+            <div class="mt-5 pt-2">
+              <button
+                onclick="toggleService('${service.id}')"
+                style="${btnStyle}"
+                class="btn-shine flex w-full items-center justify-center gap-2 rounded-full border bg-white px-4 py-2.5 text-xs font-semibold hover:opacity-95"
+              >
+                <i data-lucide="${isSelected ? 'check' : 'plus'}" class="h-3.5 w-3.5"></i>
+                <span>${isSelected ? 'Incluído no Escopo' : 'Adicionar ao Escopo'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function toggleService(serviceId) {
+      const srv = SERVICES.find(s => s.id === serviceId);
+      if (!srv) return;
+
+      if (selectedServices.has(serviceId)) {
+        selectedServices.delete(serviceId);
+      } else {
+        selectedServices.set(serviceId, { qty: srv.perUnit ? srv.defaultQty : 1 });
+        const cat = getCategory(srv.categoryId);
+        showToast(`"${srv.name}" adicionado ao escopo.`, cat ? cat.accent : '#D946EF');
+      }
+
+      renderServices();
+      renderSimulators();
+    }
+
+    function changeUnitQty(serviceId, delta) {
+      const item = selectedServices.get(serviceId);
+      if (!item) return;
+      const next = Math.max(1, Math.min(500, item.qty + delta));
+      selectedServices.set(serviceId, { qty: next });
+      renderSimulators();
+    }
+
+    function setUnitQtyInput(serviceId, val) {
+      const item = selectedServices.get(serviceId);
+      if (!item) return;
+      const parsed = parseInt(val, 10);
+      const clean = isNaN(parsed) || parsed < 1 ? 1 : Math.min(500, parsed);
+      selectedServices.set(serviceId, { qty: clean });
+      renderSimulators();
+    }
+
+    function loadPreset(ids, toastMsg) {
+      selectedServices.clear();
+      ids.forEach(id => {
+        const srv = SERVICES.find(s => s.id === id);
+        if (srv) {
+          selectedServices.set(id, { qty: srv.perUnit ? srv.defaultQty : 1 });
+        }
+      });
+      renderServices();
+      renderSimulators();
+      showToast(toastMsg, '#D946EF');
+      openOrScrollSimulator();
+    }
+
+    function clearScope() {
+      selectedServices.clear();
+      renderServices();
+      renderSimulators();
+      showToast('Escopo limpo.', '#6A6167');
+    }
+
+    function formatMinutes(total) {
+      if (total <= 0) return '0 min';
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      if (h === 0) return `${m}min`;
+      if (m === 0) return `${h}h`;
+      return `${h}h${m < 10 ? '0' + m : m}`;
+    }
+
+    function calculateStats() {
+      let count = 0;
+      let minTotal = 0;
+      let maxTotal = 0;
+      let hasVariable = false;
+      const categoryCounts = {};
+
+      selectedServices.forEach((meta, id) => {
+        const srv = SERVICES.find(s => s.id === id);
+        if (!srv) return;
+        count++;
+        categoryCounts[srv.categoryId] = (categoryCounts[srv.categoryId] || 0) + 1;
+
+        if (srv.isVariable) {
+          hasVariable = true;
+        } else if (srv.perUnit) {
+          minTotal += srv.minMinutes * meta.qty;
+          maxTotal += srv.maxMinutes * meta.qty;
+        } else {
+          minTotal += srv.minMinutes;
+          maxTotal += srv.maxMinutes;
+        }
+      });
+
+      let timeText = '0 min';
+      if (count > 0) {
+        if (minTotal === 0 && maxTotal === 0 && hasVariable) {
+          timeText = 'Variável (sob demanda)';
+        } else if (minTotal === maxTotal) {
+          timeText = `${formatMinutes(minTotal)}${hasVariable ? ' + variável' : ''}`;
+        } else {
+          timeText = `${formatMinutes(minTotal)} – ${formatMinutes(maxTotal)}${hasVariable ? ' +' : ''}`;
+        }
+      }
+
+      return { count, minTotal, maxTotal, hasVariable, timeText, categoryCounts };
+    }
+
+    function buildSimulatorMarkup(prefix) {
+      const stats = calculateStats();
+
+      let proportionBarHtml = '';
+      if (stats.count > 0) {
+        const segments = CATEGORIES.filter(c => stats.categoryCounts[c.id] > 0)
+          .map(c => {
+            const pct = (stats.categoryCounts[c.id] / stats.count) * 100;
+            return `<div style="width: ${pct}%; background-color: ${c.accent};" class="h-full transition-all duration-300" title="${c.shortName}: ${stats.categoryCounts[c.id]}"></div>`;
+          })
+          .join('');
+
+        const legendItems = CATEGORIES.filter(c => stats.categoryCounts[c.id] > 0)
+          .map(c => `
+            <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-atelier-muted">
+              <span class="h-2 w-2 rounded-full" style="background-color: ${c.accent};"></span>
+              ${c.shortName.split(' ')[0]} (${stats.categoryCounts[c.id]})
+            </span>
+          `)
+          .join('');
+
+        proportionBarHtml = `
+          <div class="mt-3.5">
+            <div class="flex h-2.5 w-full overflow-hidden rounded-full bg-atelier-soft">
+              ${segments}
+            </div>
+            <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+              ${legendItems}
+            </div>
+          </div>
+        `;
+      }
+
+      let listHtml = '';
+      if (stats.count === 0) {
+        listHtml = `
+          <div class="rounded-2xl border border-dashed border-atelier-border bg-atelier-bg/70 p-6 text-center">
+            <p class="text-sm font-semibold text-atelier-ink">Seu escopo está vazio</p>
+            <p class="mt-1 text-xs leading-relaxed text-atelier-muted">
+              Escolha os serviços ao lado para calcular a estimativa de horas e equilibrar as frentes de atuação.
+            </p>
+          </div>
+        `;
+      } else {
+        const rows = [];
+        selectedServices.forEach((meta, id) => {
+          const srv = SERVICES.find(s => s.id === id);
+          if (!srv) return;
+          const cat = getCategory(srv.categoryId);
+
+          const unitSelector = srv.perUnit
+            ? `
+              <div class="mt-2 flex items-center justify-between rounded-xl border border-atelier-border bg-white px-3 py-1.5">
+                <span class="text-[11px] font-medium text-atelier-muted">Qtd. produtos:</span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="changeUnitQty('${srv.id}', -1)" class="flex h-6 w-6 items-center justify-center rounded-full border border-atelier-border bg-atelier-bg text-xs font-bold text-atelier-ink hover:border-[#FF7A00]">-</button>
+                  <input
+                    type="number"
+                    min="1"
+                    max="500"
+                    value="${meta.qty}"
+                    onchange="setUnitQtyInput('${srv.id}', this.value)"
+                    class="w-11 rounded-lg border border-atelier-border bg-atelier-bg py-0.5 text-center font-mono text-xs font-semibold text-atelier-ink focus:border-[#FF7A00] focus:outline-none"
+                  />
+                  <button onclick="changeUnitQty('${srv.id}', 1)" class="flex h-6 w-6 items-center justify-center rounded-full border border-atelier-border bg-atelier-bg text-xs font-bold text-atelier-ink hover:border-[#FF7A00]">+</button>
+                </div>
+              </div>
+            `
+            : '';
+
+          rows.push(`
+            <div class="rounded-2xl border border-atelier-border bg-atelier-bg/70 p-3.5 transition hover:border-atelier-ink/20" style="border-left: 3px solid ${cat.accent};">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span
+                    style="background-color: ${cat.tint}; color: ${cat.accent};"
+                    class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                  >
+                    <span class="h-1.5 w-1.5 rounded-full" style="background-color: ${cat.accent};"></span>
+                    ${cat.shortName}
+                  </span>
+                  <p class="mt-1.5 text-xs font-bold text-atelier-ink leading-snug">${srv.name}</p>
+                  <p class="mt-0.5 font-mono text-[11px] text-atelier-muted">
+                    ${srv.perUnit ? `${formatMinutes(srv.minMinutes * meta.qty)} – ${formatMinutes(srv.maxMinutes * meta.qty)} (${meta.qty} un.)` : srv.timeLabel}
+                  </p>
+                </div>
+                <button
+                  onclick="toggleService('${srv.id}')"
+                  aria-label="Remover ${srv.name}"
+                  class="shrink-0 rounded-full p-1.5 text-atelier-muted transition hover:bg-white hover:text-[#FF4D79]"
+                >
+                  <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                </button>
+              </div>
+              ${unitSelector}
+            </div>
+          `);
+        });
+        listHtml = rows.join('');
+      }
+
+      return `
+        <div class="rounded-3xl border border-atelier-border bg-white p-6 shadow-soft">
+          <div class="flex items-center justify-between border-b border-atelier-border pb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="flex h-9 w-9 items-center justify-center rounded-2xl" style="background-color: rgba(217, 70, 239, 0.12); color: #D946EF;">
+                <i data-lucide="sliders-horizontal" class="h-4 w-4"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-atelier-ink">Simulador de Escopo</h3>
+                <p class="text-[11px] text-atelier-muted">Estimativa personalizada</p>
+              </div>
+            </div>
+            ${
+              stats.count > 0
+                ? `<button onclick="clearScope()" class="text-xs font-semibold text-atelier-muted hover:text-[#FF4D79]">Limpar</button>`
+                : ''
+            }
+          </div>
+
+          ${proportionBarHtml}
+
+          <div class="my-4 max-h-64 space-y-2.5 overflow-y-auto pr-1">
+            ${listHtml}
+          </div>
+
+          <div class="rounded-2xl border border-atelier-border bg-atelier-bg p-4">
+            <div class="flex items-center justify-between text-xs text-atelier-muted">
+              <span>Serviços selecionados:</span>
+              <span class="font-mono font-semibold text-atelier-ink">${stats.count} ${stats.count === 1 ? 'item' : 'itens'}</span>
+            </div>
+            <div class="mt-2.5 flex items-baseline justify-between border-t border-atelier-border pt-2.5">
+              <span class="text-xs font-semibold text-atelier-ink">Tempo estimado:</span>
+              <span class="font-mono text-base font-bold text-[#D946EF]">${stats.timeText}</span>
+            </div>
+            ${
+              stats.hasVariable
+                ? `<p class="mt-2 rounded-xl px-2.5 py-1.5 text-[11px] font-medium" style="background-color: rgba(255, 122, 0, 0.12); color: #D96800;">
+                     * Inclui suporte operacional de duração variável conforme demanda.
+                   </p>`
+                : ''
+            }
+          </div>
+
+          <div class="mt-4">
+            <label for="${prefix}-site-input" class="block text-[11px] font-semibold text-atelier-muted">
+              Seu domínio / loja (opcional)
+            </label>
+            <input
+              type="text"
+              id="${prefix}-site-input"
+              value="${escapeAttr(clientSiteUrl)}"
+              oninput="syncClientSite(this.value)"
+              placeholder="ex: www.suamarca.com.br"
+              class="mt-1.5 w-full rounded-2xl border border-atelier-border bg-atelier-bg/60 px-3.5 py-2.5 text-xs text-atelier-ink placeholder-atelier-muted/60 transition focus:border-[#D946EF] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div class="mt-4 space-y-2.5">
+            <button
+              onclick="sendScopeToWhatsApp()"
+              class="btn-shine flex w-full items-center justify-center gap-2 rounded-full bg-atelier-ink px-4 py-3.5 text-xs font-semibold text-white shadow-soft hover:bg-[#383036] sm:text-sm"
+            >
+              <i data-lucide="message-circle" class="h-4 w-4 text-[#F0ABFC]"></i>
+              <span>Enviar Escopo para o WhatsApp</span>
+            </button>
+
+            <button
+              onclick="copyScopeSummary()"
+              class="btn-shine flex w-full items-center justify-center gap-2 rounded-full border border-atelier-border bg-white px-4 py-2.5 text-xs font-semibold text-atelier-ink hover:border-[#D946EF]/50"
+            >
+              <i data-lucide="copy" class="h-3.5 w-3.5 text-[#D946EF]"></i>
+              <span>Copiar Resumo do Escopo</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeAttr(str) {
+      return str.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function syncClientSite(value) {
+      clientSiteUrl = value;
+      const d = document.getElementById('desktop-site-input');
+      const m = document.getElementById('mobile-site-input');
+      if (d && d.value !== value) d.value = value;
+      if (m && m.value !== value) m.value = value;
+    }
+
+    function renderSimulators() {
+      const stats = calculateStats();
+      document.getElementById('header-badge').textContent = stats.count;
+      document.getElementById('mobile-bar-count').textContent = stats.count;
+      document.getElementById('mobile-bar-time').textContent = stats.timeText;
+
+      const desktopSlot = document.getElementById('simulator-desktop-slot');
+      const mobileSlot = document.getElementById('simulator-mobile-slot');
+      if (desktopSlot) desktopSlot.innerHTML = buildSimulatorMarkup('desktop');
+      if (mobileSlot) mobileSlot.innerHTML = buildSimulatorMarkup('mobile');
+
+      lucide.createIcons();
+    }
+
+    function openOrScrollSimulator() {
+      if (window.innerWidth < 1024) {
+        toggleMobileDrawer(true);
+      } else {
+        const el = document.getElementById('desktop-simulator-wrapper');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function toggleMobileDrawer(open) {
+      const drawer = document.getElementById('mobile-simulator-drawer');
+      if (open) {
+        drawer.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      } else {
+        drawer.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function buildFormattedText() {
+      const stats = calculateStats();
+      const siteInfo = clientSiteUrl.trim() ? `\nSite/Loja: ${clientSiteUrl.trim()}` : '';
+
+      if (stats.count === 0) {
+        return `Olá! Visitei o site da Ublix e gostaria de conversar sobre melhorias técnicas, UX e organização para o meu projeto.${siteInfo}`;
+      }
+
+      const items = [];
+      let idx = 1;
+      selectedServices.forEach((meta, id) => {
+        const srv = SERVICES.find(s => s.id === id);
+        if (!srv) return;
+        const cat = getCategory(srv.categoryId);
+        const timeInfo = srv.perUnit
+          ? `${meta.qty} produtos (${formatMinutes(srv.minMinutes * meta.qty)} – ${formatMinutes(srv.maxMinutes * meta.qty)})`
+          : srv.timeLabel;
+        items.push(`${idx}. [${cat.shortName}] ${srv.name} — ${timeInfo}`);
+        idx++;
+      });
+
+      return `Olá! Montei este escopo no simulador da Ublix:\n\n${items.join('\n')}\n\nTempo total estimado: ${stats.timeText}${siteInfo}\n\nPodemos conversar sobre os próximos passos?`;
+    }
+
+    function sendScopeToWhatsApp() {
+      const text = buildFormattedText();
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyScopeSummary() {
+      const text = buildFormattedText();
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast('Resumo do escopo copiado com sucesso!', '#00C48C');
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente.', '#FF4D79');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    function handleDirectContact(e) {
+      e.preventDefault();
+      const name = document.getElementById('contact-name').value.trim();
+      const site = document.getElementById('contact-site').value.trim();
+      const note = document.getElementById('contact-note').value.trim();
+
+      const msg = `Olá! Meu nome é ${name}.\nSite/Loja: ${site}\nO que gostaria de melhorar: ${note}\n\nEnviado via Ublix.`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    let toastTimeout;
+    function showToast(message, dotColor = '#D946EF') {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      const dotEl = document.getElementById('toast-dot');
+
+      msgEl.textContent = message;
+      dotEl.style.backgroundColor = dotColor;
+      toast.classList.remove('hidden');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
